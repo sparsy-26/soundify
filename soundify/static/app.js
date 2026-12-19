@@ -20,10 +20,10 @@
       seek.setAttribute("aria-valuetext", fmt(t) + " sur " + fmt(d));
     }
     function toggle() {
-      if (audio.paused) { audio.play().catch(function () {}); } else { audio.pause(); }
+      if (audio.paused) { audio.play().catch(function () { var e = root.parentNode.querySelector("[data-error]"); if (e) e.textContent = "Lecture impossible dans ce navigateur. Utilisez le lien de téléchargement."; }); } else { audio.pause(); }
     }
     function jump(delta) {
-      var d = audio.duration || 0;
+      var d = audio.duration || parseFloat(seek.getAttribute("aria-valuemax")) || 0;
       audio.currentTime = Math.max(0, Math.min(d, (audio.currentTime || 0) + delta));
       update();
     }
@@ -42,7 +42,8 @@
       else if (e.key === "ArrowLeft" || e.key === "ArrowDown") { jump(-step); e.preventDefault(); }
       else if (e.key === "Home") { audio.currentTime = 0; update(); e.preventDefault(); }
       else if (e.key === "End") { jump(1e9); e.preventDefault(); }
-      else if (e.key === " " || e.key === "Enter") { toggle(); e.preventDefault(); }
+      else if (e.key === "PageUp") { jump(step * 2); e.preventDefault(); }
+      else if (e.key === "PageDown") { jump(-step * 2); e.preventDefault(); }
     });
   });
 

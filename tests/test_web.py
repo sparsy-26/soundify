@@ -102,3 +102,8 @@ def test_home_lists_public_sounds(client, add):
     add(title="Son public")
     r = client.get("/")
     assert r.status_code == 200 and "Son public" in r.text
+
+
+def test_unsafe_author_url_not_linked(client, add, conn):
+    s = add(title="Lien piégé", author_url="javascript:alert(1)")
+    assert "javascript:" not in client.get(f"/s/{s['slug']}").text

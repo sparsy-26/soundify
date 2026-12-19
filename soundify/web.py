@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hmac
+import re
 import secrets
 import shutil
 import tempfile
@@ -20,6 +21,7 @@ from .config import settings
 HERE = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(HERE / "templates"))
 templates.env.globals.update(license_label=licenses.label, version=__version__)
+templates.env.filters["safe_url"] = lambda u: u if isinstance(u, str) and re.match(r"^https?://", u) else None
 templates.env.filters["duration"] = lambda ms: f"{(ms or 0) / 1000:.1f} s"
 
 app = FastAPI(title="Soundify", version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
@@ -112,7 +114,7 @@ def api_search(request: Request, q: str = "", limit: int = 20, offset: int = 0):
     return {"query": q, "results": [public_json(r) for r in rows]}
 
 
-@app.get("/s/{slug}.mp3")
+@app.api_route("/s/{slug}.mp3", methods=["GET", "HEAD"])
 def sound_file(slug: str):
     with db.connect() as conn:
         s = library.get_public(conn, slug)

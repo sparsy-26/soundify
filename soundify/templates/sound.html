@@ -11,7 +11,7 @@
   <p class="rights">
     <span class="lic"><a href="{{ s.license_url }}" rel="license noopener" target="_blank">{{ license_label(s.license) }}</a></span>
     · Auteur :
-    {% if s.author_url %}<a href="{{ s.author_url }}" rel="noopener" target="_blank">{{ s.author }}</a>{% else %}{{ s.author }}{% endif %}
+    {% if s.author_url|safe_url %}<a href="{{ s.author_url|safe_url }}" rel="noopener" target="_blank">{{ s.author }}</a>{% else %}{{ s.author }}{% endif %}
     · {{ s.duration_ms|duration }}
   </p>
 
@@ -28,7 +28,8 @@
       <a href="/s/{{ s.slug }}.mp3">Télécharger le son</a>
     </audio>
   </div>
-  <p class="hint">Espace ou Entrée pour lire, flèches gauche et droite pour avancer ou reculer.</p>
+  <p class="play-error" role="alert" data-error></p>
+  <p class="hint">Bouton : Espace ou Entrée pour lire. Piste : flèches gauche et droite pour avancer ou reculer.</p>
 
   <div class="share">
     <label for="link">Lien du son</label>
@@ -45,7 +46,7 @@
     {% if s.tags %}<ul class="tags" aria-label="Tags">{% for t in s.tags %}<li><a href="/?q={{ t|urlencode }}">#{{ t }}</a></li>{% endfor %}</ul>{% endif %}
     <h2>Licence et attribution</h2>
     <p>{{ s.attribution }}</p>
-    {% if s.source_url %}<p><a href="{{ s.source_url }}" rel="noopener" target="_blank">Voir le fichier d'origine</a></p>{% endif %}
+    {% if s.source_url|safe_url %}<p><a href="{{ s.source_url|safe_url }}" rel="noopener" target="_blank">Voir le fichier d'origine</a></p>{% endif %}
     <p class="small">Volume normalisé à {{ s.loudness_lufs }} LUFS. <a href="/s/{{ s.slug }}.mp3" download>Télécharger le MP3</a></p>
   </section>
 </article>

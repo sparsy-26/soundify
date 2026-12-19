@@ -1,4 +1,4 @@
-:root{--fg:#1a1a1f;--muted:#4b4b57;--bg:#fbfaf7;--card:#fff;--line:#dcd9d2;--accent:#4c1d95;--accent-2:#ede9fe;--wave:#b7b3c4;--focus:#b45309}
+:root{--fg:#1a1a1f;--muted:#4b4b57;--bg:#fbfaf7;--card:#fff;--line:#dcd9d2;--accent:#4c1d95;--accent-2:#ede9fe;--wave:#8b8599;--focus:#b45309}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg)}
 a{color:var(--accent)}
@@ -43,3 +43,4 @@ h1{font-size:1.6rem;margin:.6rem 0}
 .upload label{font-weight:600;margin-top:.5rem}
 .foot{color:var(--muted);text-align:center;padding:2rem 1rem;font-size:.9rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.play-error{color:#b91c1c;font-weight:600;min-height:0}
