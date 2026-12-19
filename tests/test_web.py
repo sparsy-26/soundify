@@ -107,3 +107,20 @@ def test_home_lists_public_sounds(client, add):
 def test_unsafe_author_url_not_linked(client, add, conn):
     s = add(title="Lien piégé", author_url="javascript:alert(1)")
     assert "javascript:" not in client.get(f"/s/{s['slug']}").text
+
+
+def test_footer_links_to_source_code_agpl(client):
+    h = client.get("/").text
+    assert "AGPL-3.0" in h and "Code source" in h and "github.com/sparsy-26/soundify" in h
+
+
+def test_static_export_excludes_quarantine(add, tmp_path):
+    from soundify import static_site
+    pub = add(title="Son public export")
+    q = add(title="Windows startup clone", file="tone.ogg")
+    r = static_site.export(tmp_path / "site", "/soundify", "https://example.org/soundify")
+    assert r["published"] == 1
+    assert (tmp_path / "site" / "s" / pub["slug"] / "index.html").exists()
+    assert not (tmp_path / "site" / "s" / f"{q['slug']}.mp3").exists()
+    html = (tmp_path / "site" / "index.html").read_text()
+    assert 'href="/soundify/static/app.css"' in html and "data-search=" in html

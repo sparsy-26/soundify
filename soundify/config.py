@@ -13,6 +13,8 @@ class Settings:
         "DATABASE_URL", "postgresql://soundify:soundify@localhost:5432/soundify"))
     media_dir: Path = field(default_factory=lambda: Path(os.environ.get("MEDIA_DIR", "./data/media")))
     base_url: str = field(default_factory=lambda: os.environ.get("BASE_URL", "http://localhost:8000").rstrip("/"))
+    # AGPL-3.0, article 13 : lien vers le code source exécuté, affiché sur chaque page
+    source_url: str = field(default_factory=lambda: os.environ.get("SOURCE_URL", "https://github.com/sparsy-26/soundify"))
     # Import manuel désactivé tant qu'aucun jeton admin n'est défini (l'import public = vague 3, point de contrôle n°4)
     admin_token: str = field(default_factory=lambda: os.environ.get("ADMIN_TOKEN", ""))
     cors_origins: list[str] = field(default_factory=lambda: _list(os.environ.get("CORS_ORIGINS", "")))

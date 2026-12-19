@@ -4,15 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Soundify{% endblock %}</title>
-  <link rel="stylesheet" href="/static/app.css">
-  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ base }}/static/app.css">
+  <link rel="icon" href="{{ base }}/static/favicon.svg" type="image/svg+xml">
+  {% if static_mode %}<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">{% endif %}
   {% block head %}{% endblock %}
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
   <header class="top">
-    <a class="brand" href="/">Soundify</a>
-    <form class="search" action="/" method="get" role="search">
+    <a class="brand" href="{{ base }}/">Soundify</a>
+    <form class="search" action="{{ base }}/" method="get" role="search">
       <label for="q" class="sr-only">Rechercher un son</label>
       <input id="q" name="q" type="search" value="{{ q|default('') }}" placeholder="airhorn, boing, countdown…" maxlength="100">
       <button type="submit">Rechercher</button>
@@ -21,7 +23,8 @@
   <main id="main">{% block main %}{% endblock %}</main>
   <footer class="foot">
     <p>Soundify {{ version }} — sons courts sous licence libre, sans compte. Chaque son affiche sa licence et son auteur.</p>
+    <p>Logiciel libre sous <a href="https://www.gnu.org/licenses/agpl-3.0.html" rel="license">AGPL-3.0</a> · <a href="{{ source_url }}">Code source</a></p>
   </footer>
-  <script src="/static/app.js" defer></script>
+  <script src="{{ base }}/static/app.js" defer></script>
 </body>
 </html>

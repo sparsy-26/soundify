@@ -47,6 +47,30 @@
     });
   });
 
+  // Recherche côté navigateur (site statique) : filtre les cartes selon ?q=
+  var cards = document.querySelectorAll("[data-search]");
+  if (cards.length) {
+    var params = new URLSearchParams(window.location.search);
+    var q = (params.get("q") || "").trim();
+    var input = document.getElementById("q");
+    if (input) input.value = q;
+    if (q) {
+      var norm = function (t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); };
+      var words = norm(q).split(/\s+/).filter(Boolean);
+      var shown = 0;
+      cards.forEach(function (c) {
+        var hay = norm(c.getAttribute("data-search"));
+        var ok = words.every(function (w) { return hay.indexOf(w) !== -1; });
+        c.hidden = !ok; if (ok) shown++;
+      });
+      var h = document.querySelector("[data-heading]"), lead = document.querySelector("[data-lead]"), empty = document.querySelector("[data-empty]");
+      if (h) h.textContent = "Résultats pour « " + q + " »";
+      if (lead) lead.textContent = shown + (shown > 1 ? " sons trouvés" : " son trouvé");
+      if (empty) empty.hidden = shown !== 0;
+      document.title = "« " + q + " » — Soundify";
+    }
+  }
+
   document.querySelectorAll("[data-copy]").forEach(function (b) {
     b.addEventListener("click", function () {
       var input = document.querySelector(b.getAttribute("data-copy"));

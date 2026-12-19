@@ -24,8 +24,8 @@
          aria-valuenow="0" aria-valuetext="0,0 seconde sur {{ s.duration_ms|duration }}">
       {{ wave(s.peaks, 'w') }}
     </div>
-    <audio data-audio preload="metadata" src="/s/{{ s.slug }}.mp3">
-      <a href="/s/{{ s.slug }}.mp3">Télécharger le son</a>
+    <audio data-audio preload="metadata" src="{{ mp3_path(s.slug) }}">
+      <a href="{{ mp3_path(s.slug) }}">Télécharger le son</a>
     </audio>
   </div>
   <p class="play-error" role="alert" data-error></p>
@@ -43,11 +43,11 @@
   <section class="details">
     <h2>Description</h2>
     <p>{{ s.description or "Aucune description pour l'instant." }}</p>
-    {% if s.tags %}<ul class="tags" aria-label="Tags">{% for t in s.tags %}<li><a href="/?q={{ t|urlencode }}">#{{ t }}</a></li>{% endfor %}</ul>{% endif %}
+    {% if s.tags %}<ul class="tags" aria-label="Tags">{% for t in s.tags %}<li><a href="{{ base }}/?q={{ t|urlencode }}">#{{ t }}</a></li>{% endfor %}</ul>{% endif %}
     <h2>Licence et attribution</h2>
     <p>{{ s.attribution }}</p>
     {% if s.source_url|safe_url %}<p><a href="{{ s.source_url|safe_url }}" rel="noopener" target="_blank">Voir le fichier d'origine</a></p>{% endif %}
-    <p class="small">Volume normalisé à {{ s.loudness_lufs }} LUFS. <a href="/s/{{ s.slug }}.mp3" download>Télécharger le MP3</a></p>
+    <p class="small">Volume normalisé à {{ s.loudness_lufs }} LUFS. <a href="{{ mp3_path(s.slug) }}" download>Télécharger le MP3</a></p>
   </section>
 </article>
 {% endblock %}

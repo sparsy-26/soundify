@@ -8,7 +8,7 @@
 - [x] ≥ 100 sons publics avec preuve de licence
 - [x] Tests automatisés verts (pytest + e2e Playwright)
 - [ ] `docker compose up` sur machine vierge (impossible dans l'environnement de session, voir ADR-006)
-- [ ] Choix de la licence du code (point de contrôle n°5)
+- [x] Licence du code : AGPL-3.0 + CLA (ADR-008)
 
 ## Vague 2 — Partage partout
 - [ ] `/s/<slug>.mp3` *(déjà servi)*, vidéo MP4 (waveform animée + titre)

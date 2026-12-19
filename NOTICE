@@ -1,0 +1,14 @@
+Soundify — le Giphy du son
+Copyright (C) 2026 Kevin (github.com/sparsy-26) et les contributeurs de Soundify
+
+Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le modifier selon les
+termes de la GNU Affero General Public License telle que publiée par la Free Software Foundation,
+version 3 (voir le fichier LICENSE).
+
+Ce programme est distribué dans l'espoir qu'il sera utile, mais SANS AUCUNE GARANTIE.
+
+Article 13 de l'AGPL : toute instance publique, modifiée ou non, doit proposer à ses utilisateurs
+un lien vers son code source. Soundify le fait dans le pied de page (variable SOURCE_URL).
+
+Les sons de la bibliothèque ne sont PAS couverts par cette licence : chacun garde sa propre
+licence (CC0, CC BY, CC BY-SA, domaine public…), affichée sur sa page.

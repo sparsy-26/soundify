@@ -32,5 +32,14 @@ docker compose exec app python -m soundify.cli verify-loudness 10 # contrôle �
 ## Fichiers de pilotage
 `ROADMAP.md`, `DECISIONS.md` (ADR), `TRUST_AND_SAFETY.md`, `INGESTION_SOURCES.md`, `OPS_LOG.md`, `SESSION_REPORT.md`.
 
-## Licence du code
-**Non encore choisie** (point de contrôle humain n°5, recommandation : AGPL-3.0). Les sons gardent chacun leur propre licence.
+## Licence
+Code sous **GNU AGPL-3.0** (`LICENSE`, `NOTICE`). Si vous hébergez une version modifiée, vous devez publier vos modifications pour vos utilisateurs : le lien « Code source » du pied de page (variable `SOURCE_URL`) sert à ça.
+Contributions : `CONTRIBUTING.md` et `CLA.md`. Les sons gardent chacun leur propre licence, affichée sur leur page.
+
+## Site en ligne (statique)
+https://sparsy-26.github.io/soundify/ — reconstruit avec :
+
+```bash
+python -m soundify.static_site _site --base-path /soundify --base-url https://sparsy-26.github.io/soundify
+```
+puis publication du dossier `_site` sur la branche `gh-pages`. Seuls les sons publics sont exportés.

@@ -55,7 +55,7 @@ await page.click("[data-copy]");
 await page.waitForTimeout(200);
 const status = await page.locator("[data-copied]").textContent();
 const clip = await page.evaluate(() => navigator.clipboard.readText().catch(() => ""));
-check(status.includes("copié") && clip.endsWith(`/s/${slug}`), "bouton Copier le lien");
+check(status.includes("copié") && clip.replace(/\/$/, "").endsWith(`/s/${slug}`), "bouton Copier le lien");
 
 const mp3 = await page.request.get(`${base}/s/${slug}.mp3`);
 check(mp3.status() === 200 && mp3.headers()["content-type"] === "audio/mpeg", "fichier MP3 direct servi");

@@ -20,7 +20,9 @@ from .config import settings
 
 HERE = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(HERE / "templates"))
-templates.env.globals.update(license_label=licenses.label, version=__version__)
+templates.env.globals.update(license_label=licenses.label, version=__version__, source_url=settings.source_url,
+                             base="", static_mode=False, sound_path=lambda slug: f"/s/{slug}",
+                             mp3_path=lambda slug: f"/s/{slug}.mp3")
 templates.env.filters["safe_url"] = lambda u: u if isinstance(u, str) and re.match(r"^https?://", u) else None
 templates.env.filters["duration"] = lambda ms: f"{(ms or 0) / 1000:.1f} s"
 

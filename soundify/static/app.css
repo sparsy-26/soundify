@@ -44,3 +44,4 @@ h1{font-size:1.6rem;margin:.6rem 0}
 .foot{color:var(--muted);text-align:center;padding:2rem 1rem;font-size:.9rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .play-error{color:#b91c1c;font-weight:600;min-height:0}
+[hidden]{display:none!important}
