@@ -1,0 +1,69 @@
+# Soundify : `cp .env.example .env && docker compose up`
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-soundify}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-soundify}
+      POSTGRES_DB: ${POSTGRES_DB:-soundify}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-soundify}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-soundify}:${POSTGRES_PASSWORD:-soundify}@db:5432/${POSTGRES_DB:-soundify}
+    ports:
+      - "${PORT:-8000}:8000"
+    volumes:
+      - media:/data/media
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 10s
+      retries: 10
+    restart: unless-stopped
+
+  # Worker d'ingestion planifié : un passage au démarrage, puis toutes les INGEST_EVERY_HOURS heures.
+  # Il ne tourne que là où la stack est hébergée.
+  worker:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-soundify}:${POSTGRES_PASSWORD:-soundify}@db:5432/${POSTGRES_DB:-soundify}
+    command: ["sh", "-c", "python -m soundify.ingest --source ${INGEST_SOURCES:-originals,wikimedia,nasa,internet_archive} --limit ${INGEST_LIMIT_PER_SOURCE:-150} --loop ${INGEST_EVERY_HOURS:-24}"]
+    volumes:
+      - media:/data/media
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Tests dans un conteneur : `docker compose --profile test run --rm tests`
+  tests:
+    build: .
+    profiles: ["test"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-soundify}:${POSTGRES_PASSWORD:-soundify}@db:5432/soundify_test
+    command: ["sh", "-c", "python -m pytest"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  media:

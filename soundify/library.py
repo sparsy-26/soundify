@@ -17,7 +17,17 @@ RISK_WORDS = {
     "nintendo", "mario", "zelda", "pokemon", "sega", "sonic", "playstation", "xbox", "minecraft", "fortnite",
     "simpsons", "disney", "pixar", "marvel", "star wars", "lucasfilm", "looney", "warner", "tiktok",
     "youtube", "intro", "theme song", "soundtrack", "ost", "movie", "film clip", "trailer", "meme sound",
-    "mlg", "vine", "lyrics", "remix", "cover", "official", "jingle", "logo sound", "thx", "mgm",
+    "mlg", "vine", "taco bell", "mcdonald", "coca-cola", "pepsi", "intel", "nbc", "20th century fox", "metro-goldwyn",
+    "nokia tune", "playstation startup", "gamecube", "netflix tudum", "hbo intro", "jingle bell", "lyrics", "remix", "cover", "official", "jingle", "logo sound", "sonic logo", "startup sound", "brand", "thx", "mgm",
+    # marques / logos sonores (ajout après l'incident « Taco Bell Bong »)
+    "taco bell", "mcdonald", "mcdonalds", "coca cola", "pepsi", "intel", "nbc", "cbs", "abc news", "fox",
+    "20th century", "universal", "paramount", "columbia pictures", "dreamworks", "samsung", "android", "google",
+    "amazon", "alexa", "siri", "facebook", "instagram", "whatsapp", "messenger", "discord", "twitch", "snapchat",
+    "msn", "aol", "icq", "playstation", "gameboy", "game boy", "atari", "pac-man", "pacman", "tetris", "street fighter",
+    "mortal kombat", "metal gear", "halo", "doom", "half-life", "portal", "call of duty", "among us", "roblox",
+    "star trek", "doctor who", "tardis", "r2d2", "r2-d2", "artoo", "lightsaber", "darth", "chewbacca", "jurassic",
+    "law and order", "x-files", "seinfeld", "friends", "big bang", "jeopardy", "family feud", "wheel of fortune",
+    "who wants to be a millionaire", "price is right", "inception", "titanic", "brand", "trademark", "logo",
 }
 
 
@@ -53,6 +63,19 @@ def risk_reason(title: str, description: str, tags: list[str]) -> str | None:
     return None
 
 
+def reclassify(conn) -> list[tuple[str, str]]:
+    """Ré-applique les règles de quarantaine actuelles aux sons publics (après un durcissement des règles)."""
+    moved = []
+    for s in conn.execute("SELECT * FROM sounds WHERE status='public'").fetchall():
+        reason = risk_reason(s["title"], s["description"], s["tags"]) or (s["author"] and risk_reason(s["author"], "", []))
+        if not reason and s["source"] == "wikimedia" and s["license"] == "PD":
+            reason = "Commons : domaine public générique, modèle à vérifier (marque, logo sonore, PD-ineligible…)"
+        if reason:
+            conn.execute("UPDATE sounds SET status='quarantine', quarantine_reason=%s WHERE id=%s", (reason, s["id"]))
+            moved.append((s["slug"], reason))
+    return moved
+
+
 def removed_match(conn, sha_original: str, sha_norm: str, fp: str | None) -> bool:
     row = conn.execute(
         "SELECT 1 FROM sounds WHERE status='removed' AND (sha256_original=%s OR sha256_normalized=%s OR (fingerprint IS NOT NULL AND fingerprint=%s)) LIMIT 1",
@@ -86,7 +109,7 @@ def add_sound(conn, src: Path, *, title: str, author: str, license: str, source:
         reason = force_quarantine
         if removed_match(conn, p.sha256_original, p.sha256_normalized, p.fingerprint):
             reason = "correspond à un son déjà retiré"
-        reason = reason or risk_reason(title, description, tags)
+        reason = reason or risk_reason(title, description, tags) or risk_reason(author, "", [])
         slug = unique_slug(conn, title)
         dest = media_path(slug)
         dest.parent.mkdir(parents=True, exist_ok=True)

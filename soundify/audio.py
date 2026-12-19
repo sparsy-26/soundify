@@ -93,7 +93,8 @@ def validate(path: Path) -> dict:
         raise AudioRejected("type_mismatch", "Le contenu du fichier ne correspond pas à son en-tête.")
     streams = info.get("streams") or []
     audio = [s for s in streams if s.get("codec_type") == "audio"]
-    others = [s for s in streams if s.get("codec_type") != "audio"
+    # Tolérés car ignorés au transcodage : pochette (attached_pic) et flux de données (ex. Ogg Skeleton).
+    others = [s for s in streams if s.get("codec_type") not in ("audio", "data")
               and not (s.get("disposition") or {}).get("attached_pic")]
     if len(audio) != 1 or others:
         raise AudioRejected("bad_streams", "Le fichier doit contenir exactement une piste audio, sans vidéo.")
@@ -117,8 +118,10 @@ def sha256_file(path: Path) -> str:
 
 
 def _duration(path: Path) -> float:
-    info = probe(path)
-    return float(info["format"]["duration"])
+    try:
+        return float(probe(path)["format"]["duration"])
+    except (KeyError, TypeError, ValueError, AudioRejected):
+        return 0.0      # flux vide (ex. tout le son était du silence)
 
 
 def measure_loudness(path: Path) -> dict:

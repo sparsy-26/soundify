@@ -81,6 +81,11 @@ def public_json(s: dict) -> dict:
 
 
 # ---------------------------------------------------------------- pages
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return FileResponse(HERE / "static" / "favicon.svg", media_type="image/svg+xml")
+
+
 @app.get("/healthz")
 def healthz():
     with db.connect() as conn:
