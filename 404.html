@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soundify</title>
+  <link rel="stylesheet" href="/soundify/static/app.css">
+  <link rel="icon" href="/soundify/static/favicon.svg" type="image/svg+xml">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="top">
+    <a class="brand" href="/soundify/">Soundify</a>
+    <form class="search" action="/soundify/" method="get" role="search">
+      <label for="q" class="sr-only">Rechercher un son</label>
+      <input id="q" name="q" type="search" value="" placeholder="airhorn, boing, countdown…" maxlength="100">
+      <button type="submit">Rechercher</button>
+    </form>
+  </header>
+  <main id="main"><h1>Oups</h1><p>Ce son n&#39;existe pas ou a été retiré.</p><p><a href="/soundify/">Retour à l'accueil</a></p></main>
+  <footer class="foot">
+    <p>Soundify 0.1.0 — sons courts sous licence libre, sans compte. Chaque son affiche sa licence et son auteur.</p>
+    <p>Logiciel libre sous <a href="https://www.gnu.org/licenses/agpl-3.0.html" rel="license">AGPL-3.0</a> · <a href="https://github.com/sparsy-26/soundify">Code source</a></p>
+  </footer>
+  <script src="/soundify/static/app.js" defer></script>
+</body>
+</html>
