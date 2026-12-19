@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_wave.html" import wave %}
+{% block title %}{{ s.title }} — Soundify{% endblock %}
+{% block head %}
+  <meta name="description" content="{{ s.description or s.title }} ({{ license_label(s.license) }}, {{ s.author }})">
+  <link rel="canonical" href="{{ page_url }}">
+{% endblock %}
+{% block main %}
+<article class="sound">
+  <h1>{{ s.title }}</h1>
+  <p class="rights">
+    <span class="lic"><a href="{{ s.license_url }}" rel="license noopener" target="_blank">{{ license_label(s.license) }}</a></span>
+    · Auteur :
+    {% if s.author_url %}<a href="{{ s.author_url }}" rel="noopener" target="_blank">{{ s.author }}</a>{% else %}{{ s.author }}{% endif %}
+    · {{ s.duration_ms|duration }}
+  </p>
+
+  <div class="player" data-player>
+    <button type="button" class="play" data-play aria-label="Lire « {{ s.title }} »">
+      <span aria-hidden="true" data-icon>▶</span>
+    </button>
+    <div class="track" role="slider" tabindex="0" data-seek
+         aria-label="Position de lecture" aria-valuemin="0" aria-valuemax="{{ (s.duration_ms / 1000)|round(1) }}"
+         aria-valuenow="0" aria-valuetext="0,0 seconde sur {{ s.duration_ms|duration }}">
+      {{ wave(s.peaks, 'w') }}
+    </div>
+    <audio data-audio preload="metadata" src="/s/{{ s.slug }}.mp3">
+      <a href="/s/{{ s.slug }}.mp3">Télécharger le son</a>
+    </audio>
+  </div>
+  <p class="hint">Espace ou Entrée pour lire, flèches gauche et droite pour avancer ou reculer.</p>
+
+  <div class="share">
+    <label for="link">Lien du son</label>
+    <div class="copyrow">
+      <input id="link" type="text" readonly value="{{ page_url }}">
+      <button type="button" data-copy="#link">Copier le lien</button>
+    </div>
+    <p class="copied" role="status" aria-live="polite" data-copied></p>
+  </div>
+
+  <section class="details">
+    <h2>Description</h2>
+    <p>{{ s.description or "Aucune description pour l'instant." }}</p>
+    {% if s.tags %}<ul class="tags" aria-label="Tags">{% for t in s.tags %}<li><a href="/?q={{ t|urlencode }}">#{{ t }}</a></li>{% endfor %}</ul>{% endif %}
+    <h2>Licence et attribution</h2>
+    <p>{{ s.attribution }}</p>
+    {% if s.source_url %}<p><a href="{{ s.source_url }}" rel="noopener" target="_blank">Voir le fichier d'origine</a></p>{% endif %}
+    <p class="small">Volume normalisé à {{ s.loudness_lufs }} LUFS. <a href="/s/{{ s.slug }}.mp3" download>Télécharger le MP3</a></p>
+  </section>
+</article>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% macro wave(peaks, id='') -%}
+<svg class="wave" viewBox="0 0 {{ peaks|length }} 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"{% if id %} id="{{ id }}"{% endif %}>
+  <defs><clipPath id="clip{{ id }}"><rect class="progress" x="0" y="0" width="0" height="40"/></clipPath></defs>
+  <g class="bars">{% for p in peaks %}{% set h = [p * 38, 1]|max %}<rect x="{{ loop.index0 + 0.15 }}" y="{{ '%.2f'|format(20 - h / 2) }}" width="0.7" height="{{ '%.2f'|format(h) }}"/>{% endfor %}</g>
+  <g class="bars played" clip-path="url(#clip{{ id }})">{% for p in peaks %}{% set h = [p * 38, 1]|max %}<rect x="{{ loop.index0 + 0.15 }}" y="{{ '%.2f'|format(20 - h / 2) }}" width="0.7" height="{{ '%.2f'|format(h) }}"/>{% endfor %}</g>
+</svg>
+{%- endmacro %}

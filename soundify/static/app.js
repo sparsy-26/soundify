@@ -1,0 +1,59 @@
+// Soundify — lecteur accessible et copie du lien. Aucune dépendance.
+(function () {
+  "use strict";
+  function fmt(s) { return s.toFixed(1).replace(".", ",") + " s"; }
+
+  document.querySelectorAll("[data-player]").forEach(function (root) {
+    var audio = root.querySelector("[data-audio]");
+    var btn = root.querySelector("[data-play]");
+    var icon = root.querySelector("[data-icon]");
+    var seek = root.querySelector("[data-seek]");
+    var bar = root.querySelector(".progress");
+    var title = btn.getAttribute("aria-label").replace(/^Lire /, "");
+    var vb = root.querySelector("svg.wave").viewBox.baseVal.width;
+
+    function update() {
+      var d = audio.duration || parseFloat(seek.getAttribute("aria-valuemax")) || 1;
+      var t = audio.currentTime || 0;
+      bar.setAttribute("width", String(Math.min(1, t / d) * vb));
+      seek.setAttribute("aria-valuenow", t.toFixed(1));
+      seek.setAttribute("aria-valuetext", fmt(t) + " sur " + fmt(d));
+    }
+    function toggle() {
+      if (audio.paused) { audio.play().catch(function () {}); } else { audio.pause(); }
+    }
+    function jump(delta) {
+      var d = audio.duration || 0;
+      audio.currentTime = Math.max(0, Math.min(d, (audio.currentTime || 0) + delta));
+      update();
+    }
+    audio.addEventListener("play", function () { icon.textContent = "❚❚"; btn.setAttribute("aria-label", "Pause " + title); });
+    audio.addEventListener("pause", function () { icon.textContent = "▶"; btn.setAttribute("aria-label", "Lire " + title); });
+    audio.addEventListener("ended", function () { audio.currentTime = 0; update(); });
+    audio.addEventListener("timeupdate", update);
+    btn.addEventListener("click", toggle);
+    seek.addEventListener("click", function (e) {
+      var r = seek.getBoundingClientRect();
+      if (audio.duration) { audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration; update(); }
+    });
+    seek.addEventListener("keydown", function (e) {
+      var step = Math.max(0.5, (audio.duration || 5) / 10);
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") { jump(step); e.preventDefault(); }
+      else if (e.key === "ArrowLeft" || e.key === "ArrowDown") { jump(-step); e.preventDefault(); }
+      else if (e.key === "Home") { audio.currentTime = 0; update(); e.preventDefault(); }
+      else if (e.key === "End") { jump(1e9); e.preventDefault(); }
+      else if (e.key === " " || e.key === "Enter") { toggle(); e.preventDefault(); }
+    });
+  });
+
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var input = document.querySelector(b.getAttribute("data-copy"));
+      var status = document.querySelector("[data-copied]");
+      function done(ok) { if (status) status.textContent = ok ? "Lien copié." : "Copie impossible : sélectionnez le lien et copiez-le."; }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(input.value).then(function () { done(true); }, function () { input.select(); done(false); });
+      } else { input.select(); try { done(document.execCommand("copy")); } catch (e) { done(false); } }
+    });
+  });
+})();

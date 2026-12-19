@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Importer — Soundify{% endblock %}
+{% block main %}
+<h1>Importer un son (administrateur)</h1>
+<form class="upload" action="/admin/import" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="f">Fichier (MP3, WAV, OGG ou FLAC, 10 Mo et 30 s maximum)</label>
+  <input id="f" name="file" type="file" accept=".mp3,.wav,.ogg,.flac,audio/*" required>
+  <label for="t">Titre</label><input id="t" name="title" required maxlength="140">
+  <label for="a">Auteur</label><input id="a" name="author" required maxlength="200">
+  <label for="l">Licence</label>
+  <select id="l" name="license">{% for l in licenses %}<option value="{{ l }}">{{ license_label(l) }}</option>{% endfor %}</select>
+  <label for="d">Description (lue par les lecteurs d'écran)</label><textarea id="d" name="description" maxlength="1000"></textarea>
+  <label for="g">Tags, séparés par des virgules</label><input id="g" name="tags" maxlength="200">
+  <label for="k">Jeton administrateur</label><input id="k" name="admin_token" type="password" required autocomplete="off">
+  <button type="submit">Importer</button>
+</form>
+{% endblock %}

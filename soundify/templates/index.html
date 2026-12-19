@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_wave.html" import wave %}
+{% block title %}{% if q %}« {{ q }} » — {% endif %}Soundify{% endblock %}
+{% block main %}
+{% if q %}
+  <h1>Résultats pour « {{ q }} »</h1>
+  {% if not sounds %}<p class="empty">Aucun son ne correspond. Votre recherche est notée : elle nous aide à choisir les prochains sons libres à créer.</p>{% endif %}
+{% else %}
+  <h1>Des sons courts, libres, à partager partout</h1>
+  <p class="lead">{{ total }} sons, chacun avec sa propre adresse. Pas de compte, pas de pub.</p>
+{% endif %}
+<ul class="grid">
+{% for s in sounds %}
+  <li class="card">
+    <a class="card-link" href="/s/{{ s.slug }}">
+      {{ wave(s.peaks[::3]) }}
+      <span class="card-title">{{ s.title }}</span>
+    </a>
+    <span class="meta">{{ s.duration_ms|duration }} · {{ license_label(s.license) }} · {{ s.author }}</span>
+  </li>
+{% endfor %}
+</ul>
+{% endblock %}
