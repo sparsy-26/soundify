@@ -4,8 +4,11 @@ from __future__ import annotations
 import shutil
 import subprocess
 import tempfile
+import time
 from collections import Counter
 from pathlib import Path
+
+import httpx
 
 from .. import audio, db, library
 from ..config import settings
@@ -20,10 +23,31 @@ def _commit() -> str:
         return ""
 
 
-def download(c, url: str, dest: Path) -> None:
+DOWNLOAD_DELAY_S = 1.5      # politesse : au plus ~1 téléchargement toutes les 1,5 s
+_last_download = [0.0]
+
+
+def download(c, url: str, dest: Path, retries: int = 4) -> None:
     host = url.split("/")[2].lower()
     if any(b in host for b in BLACKLIST_HOSTS):
         raise audio.AudioRejected("blacklist", f"Hôte en liste noire : {host}")
+    for attempt in range(retries):
+        wait = DOWNLOAD_DELAY_S - (time.monotonic() - _last_download[0])
+        if wait > 0:
+            time.sleep(wait)
+        _last_download[0] = time.monotonic()
+        try:
+            _download_once(c, url, dest)
+            return
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code not in (429, 503) or attempt == retries - 1:
+                raise
+            # Respect de Retry-After (en secondes), sinon recul exponentiel
+            ra = e.response.headers.get("retry-after", "")
+            time.sleep(min(120, float(ra)) if ra.isdigit() else 10 * 2 ** attempt)
+
+
+def _download_once(c, url: str, dest: Path) -> None:
     size = 0
     with c.stream("GET", url) as r:
         r.raise_for_status()

@@ -114,7 +114,8 @@ def _commons_candidate(page: dict) -> Candidate | None:
         code = "PD-NASA"
     force_q = None
     if code in ("PD", "PD-NASA"):
-        # « Domaine public » générique sur Commons = auto-déclaration souvent erronée (ex. logos sonores de marque)
+        # « Domaine public » générique sur Commons recouvre aussi PD-textlogo, PD-ineligible, marques…
+        # → jamais publié automatiquement (incident « Taco Bell Bong », voir OPS_LOG / ADR-004).
         force_q = "Wikimedia : domaine public générique, vérification humaine requise"
     title = page["title"].removeprefix("File:")
     if title.startswith("LL-Q"):
@@ -128,13 +129,7 @@ def _commons_candidate(page: dict) -> Candidate | None:
     author = strip_html(artist_html) or strip_html(em.get("Credit")) or "Auteur inconnu (Wikimedia Commons)"
     desc = strip_html(em.get("ImageDescription"))[:600]
     tags = [w for w in re.findall(r"[a-zà-ÿ]{3,}", title_clean.lower())][:6] + ["wikimedia commons"]
-    # « Domaine public » générique : sur Commons il recouvre aussi PD-textlogo, PD-ineligible, marques…
-    # → jamais publié automatiquement (incident « Taco Bell Bong », voir OPS_LOG / ADR-006).
-    quarantine = None
-    if code == "PD":
-        quarantine = "Commons : domaine public générique, modèle à vérifier (marque, logo sonore, PD-ineligible…)"
     return Candidate(
-        force_quarantine=quarantine,
         source="wikimedia", source_id=str(page["pageid"]), title=title_clean[:140], author=author[:200],
         author_url=author_url, license=code, description=desc or f"Fichier audio « {title_clean} » de Wikimedia Commons.",
         tags=tags, source_url=ii.get("descriptionurl"), download_url=ii["url"],
