@@ -9,11 +9,13 @@
 - [x] Tests automatisés verts (pytest + e2e Playwright)
 - [ ] `docker compose up` sur machine vierge (impossible dans l'environnement de session, voir ADR-006)
 - [x] Licence du code : AGPL-3.0 + CLA (ADR-008)
+- [x] Mise en ligne statique : https://sparsy-26.github.io/soundify/ (ADR-009)
+- [x] Recréations CC0 des sons « memes » non protégés (15 générateurs)
 
 ## Vague 2 — Partage partout
 - [ ] `/s/<slug>.mp3` *(déjà servi)*, vidéo MP4 (waveform animée + titre)
 - [ ] Open Graph, Twitter Player Card, oEmbed, `/embed/<slug>`
-- [ ] Vérification réelle des aperçus (nécessite une URL publique : point de contrôle n°2)
+- [ ] Vérification réelle des aperçus (URL publique disponible depuis le 2026-12-19)
 
 ## Vague 3 — Communauté
 - [ ] Comptes, favoris, soundboards, likes, signalement, file de modération

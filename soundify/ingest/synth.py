@@ -146,7 +146,7 @@ def g_hurt(rng):
 
 
 def g_blip(rng):
-    return note(rng.uniform(500, 1600), rng.uniform(0.04, 0.09), rng.choice(["square", "sine", "tri"]), s=0.7, r=0.02)
+    return note(rng.uniform(500, 1600), max(0.06, rng.uniform(0.04, 0.09)), rng.choice(["square", "sine", "tri"]), s=0.7, r=0.02)
 
 
 def g_select(rng):
@@ -585,7 +585,7 @@ SPECS: list[Spec] = [
     Spec("magic", g_magic, 2, "Scintillement magique", "Magic sparkle", "Pluie de petites notes aiguës cristallines, magie.", ["magic", "magie", "sparkle", "fee"]),
     Spec("bubble", g_bubble, 2, "Bulles", "Bubbles", "Petites bulles qui éclatent l'une après l'autre.", ["bubble", "bulles", "eau", "cartoon"]),
     Spec("knock", g_door_knock, 2, "Toc toc toc", "Door knock", "Trois coups secs à une porte en bois.", ["knock", "toc toc", "porte", "door"]),
-    Spec("bass-boom", g_bass_boom, 3, "Boom grave (effet meme)", "Bass boom (meme hit)", "Gros boum grave et rond qui résonne, pour souligner une réplique ou un regard caméra. Recréation générique, aucun échantillon repris.", ["boom", "vine boom", "bass boom", "meme", "impact", "grave"]),
+    Spec("bass-boom", g_bass_boom, 3, "Boom grave (effet meme)", "Bass boom (meme hit)", "Gros boum grave et rond qui résonne, pour souligner une réplique ou un regard caméra. Recréation générique, aucun échantillon repris.", ["boom", "bass boom", "meme", "impact", "grave", "reaction"]),
     Spec("record-scratch", g_record_scratch, 3, "Disque rayé", "Record scratch", "Le disque qui crisse et s'arrête net : « attendez, rembobinons ».", ["record scratch", "disque raye", "scratch", "vinyle", "stop", "meme"]),
     Spec("metal-clang", g_metal_clang, 3, "Barre de métal qui tombe", "Falling metal pipe", "Une barre de métal qui tombe au sol et rebondit en résonnant. Recréation synthétique générique.", ["metal pipe", "metal", "clang", "barre", "chute", "meme"]),
     Spec("punch", g_punch, 3, "Coup de poing", "Punch", "Impact sourd et claquant d'un coup de poing de film.", ["punch", "coup de poing", "hit", "impact", "baston"]),
