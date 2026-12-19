@@ -360,6 +360,184 @@ def g_door_knock(rng):
     return cat(knock(), silence(0.18), knock(), silence(0.18), knock())
 
 
+# ---------------------------------------------------------------- générateurs « memes » (vague 1.1)
+# Recréations génériques de sons populaires non protégés, sans voix et sans échantillon externe :
+# on reproduit l'idée (un boum grave, un disque rayé, une barre de métal qui tombe), jamais un enregistrement.
+def reverb(x: np.ndarray, rng, length: float = 1.2, tau: float = 0.35, wet: float = 0.35) -> np.ndarray:
+    """Réverbération par convolution avec une queue de bruit décroissante (FFT)."""
+    n = int(SR * length)
+    ir = rng.uniform(-1, 1, n) * decay(n, tau)
+    ir = lowpass(ir, 5000)
+    ir /= np.sqrt(np.sum(ir ** 2)) or 1.0
+    size = x.size + n - 1
+    nfft = 1 << (size - 1).bit_length()
+    y = np.fft.irfft(np.fft.rfft(x, nfft) * np.fft.rfft(ir, nfft), nfft)[:size]
+    return np.concatenate([x, np.zeros(n - 1)]) * (1 - wet) + y * wet * 4
+
+
+def fade_out(x: np.ndarray, dur: float = 0.3) -> np.ndarray:
+    n = min(int(SR * dur), x.size)
+    x = x.copy()
+    x[-n:] *= np.linspace(1, 0, n) ** 2
+    return x
+
+
+def g_bass_boom(rng):
+    d = 1.6
+    t = t_axis(d)
+    f = 45 + (rng.uniform(95, 130) - 45) * np.exp(-t / 0.06)
+    body = osc(f, d, "sine") * decay(t.size, 0.45)
+    sub = osc(f / 2, d, "sine") * decay(t.size, 0.6) * 0.5
+    click = lowpass(osc(0, 0.01, "noise", rng), 3000) * decay(int(SR * 0.01), 0.002)
+    x = fade_out(mix(np.tanh((body + sub) * 1.8), click * 0.6), 0.5)
+    return reverb(x, rng, 1.4, 0.4, 0.25)
+
+
+def g_record_scratch(rng):
+    d = rng.uniform(0.55, 0.8)
+    t = t_axis(d)
+    speed = np.sin(2 * np.pi * rng.uniform(5, 7) * t) * np.linspace(1, 0.4, t.size)
+    f = 220 + 900 * np.abs(speed)
+    tone = osc(f, d, "saw") * 0.4
+    hiss = highpass(osc(0, d, "noise", rng), 1500) * (0.3 + 0.7 * np.abs(speed))
+    x = lowpass(tone + hiss, 2500 + 3000 * np.abs(speed)) * env(t.size, 0.005, 0.05, 0.9, 0.08)
+    return x
+
+
+def g_metal_clang(rng):
+    base = rng.uniform(420, 620)
+    ratios = [1.0, 2.756, 5.404, 8.933, 13.34]
+    def hit(dur, amp):
+        n = int(SR * dur)
+        tone = sum(osc(base * r * rng.uniform(0.995, 1.005), dur, "sine") * decay(n, 0.9 / (1 + i)) / (1 + i * 0.6)
+                   for i, r in enumerate(ratios))
+        clank = highpass(osc(0, dur, "noise", rng), 2000) * decay(n, 0.01)
+        return fade_out((tone + clank * 1.5) * amp, 0.4)
+    gaps = [0.0, rng.uniform(0.22, 0.3), rng.uniform(0.14, 0.2), rng.uniform(0.08, 0.12), 0.06]
+    out = np.zeros(int(SR * 2.4))
+    pos, amp = 0, 1.0
+    for g in gaps:
+        pos += int(SR * g)
+        h = hit(min(1.8, 2.4 - pos / SR), amp)
+        out[pos:pos + h.size] += h[:out.size - pos]
+        amp *= 0.55
+    return reverb(out, rng, 0.9, 0.25, 0.2)
+
+
+def g_punch(rng):
+    d = 0.35
+    t = t_axis(d)
+    thump = osc(55 + 90 * np.exp(-t / 0.03), d, "sine") * decay(t.size, 0.08)
+    smack = lowpass(osc(0, d, "noise", rng), rng.uniform(1800, 2600)) * decay(t.size, 0.025)
+    return np.tanh((thump * 1.4 + smack * 1.2) * 2)
+
+
+def g_bone_crack(rng):
+    out = np.zeros(int(SR * 0.6))
+    pos = 0
+    for i in range(rng.integers(5, 9)):
+        dur = rng.uniform(0.004, 0.012)
+        b = highpass(osc(0, dur, "noise", rng), 2500) * decay(int(SR * dur), dur / 3) * rng.uniform(0.4, 1.0)
+        out[pos:pos + b.size] += b
+        pos += int(SR * rng.uniform(0.008, 0.035))
+    snap = lowpass(osc(0, 0.05, "noise", rng), 4000) * decay(int(SR * 0.05), 0.008)
+    snap += osc(180, 0.05, "sine") * decay(int(SR * 0.05), 0.015) * 0.6
+    out[pos:pos + snap.size] += snap * 1.3
+    return out[:pos + snap.size + int(SR * 0.05)]
+
+
+def g_fart(rng):
+    d = rng.uniform(0.6, 1.1)
+    t = t_axis(d)
+    f = rng.uniform(70, 110) * (1 + 0.25 * np.sin(2 * np.pi * rng.uniform(2, 5) * t)) \
+        * (1 + 0.08 * lowpass(rng.normal(0, 1, t.size), 30) * 10)
+    buzz = osc(f, d, "pulse25") + 0.3 * osc(0, d, "noise", rng)
+    flutter = 0.6 + 0.4 * np.sin(2 * np.pi * rng.uniform(18, 28) * t)
+    return lowpass(buzz * flutter, 700) * env(t.size, 0.02, 0.1, 0.8, 0.15)
+
+
+def g_slap(rng):
+    d = 0.25
+    t = t_axis(d)
+    crack = highpass(osc(0, d, "noise", rng), 1200) * decay(t.size, 0.012)
+    body = osc(rng.uniform(220, 320), d, "sine") * decay(t.size, 0.03) * 0.5
+    return reverb(crack + body, rng, 0.4, 0.08, 0.2)
+
+
+def g_bonk(rng):
+    d = 0.5
+    t = t_axis(d)
+    f0 = rng.uniform(260, 360)
+    f = f0 * (1 - 0.15 * (1 - np.exp(-t / 0.05)))
+    x = osc(f, d, "sine") * decay(t.size, 0.12) + 0.4 * osc(f * 2.3, d, "sine") * decay(t.size, 0.05)
+    x += lowpass(osc(0, d, "noise", rng), 2500) * decay(t.size, 0.006) * 0.8
+    return x
+
+
+def g_cash_register(rng):
+    clicks = cat(*[cat(highpass(osc(0, 0.008, "noise", rng), 3000) * decay(int(SR * 0.008), 0.002),
+                       silence(rng.uniform(0.03, 0.06))) for _ in range(3)])
+    d = 1.2
+    n = int(SR * d)
+    bell = sum(osc(f, d, "sine") * decay(n, tau) * a for f, tau, a in
+               [(2093, 0.5, 1.0), (2637, 0.4, 0.6), (4186, 0.25, 0.4), (5274, 0.15, 0.25)])
+    drawer = lowpass(osc(0, 0.25, "noise", rng), 800) * env(int(SR * 0.25), 0.02, 0.1, 0.5, 0.1) * 0.5
+    return cat(clicks, mix(bell, drawer))
+
+
+def g_whip(rng):
+    d = 0.35
+    t = t_axis(d)
+    swish = highpass(osc(0, d, "noise", rng), 800 + 6000 * (t / d) ** 2) * (t / d) ** 2
+    crack = highpass(osc(0, 0.02, "noise", rng), 3000) * decay(int(SR * 0.02), 0.003) * 3
+    return reverb(cat(swish, crack), rng, 0.5, 0.1, 0.2)
+
+
+def g_splat(rng):
+    d = 0.45
+    t = t_axis(d)
+    wet = lowpass(osc(0, d, "noise", rng), 400 + 1600 * np.abs(np.sin(2 * np.pi * rng.uniform(9, 14) * t)))
+    thud = osc(70 + 60 * np.exp(-t / 0.02), d, "sine") * decay(t.size, 0.05)
+    return (wet * 1.5 * decay(t.size, 0.12) + thud) * env(t.size, 0.002, 0.05, 0.9, 0.1)
+
+
+def g_clown_horn(rng):
+    def honk(f, dur):
+        t = t_axis(dur)
+        x = osc(f * (1 + 0.01 * np.sin(2 * np.pi * 30 * t)), dur, "square")
+        return lowpass(x, 1800) * env(t.size, 0.01, 0.05, 0.8, 0.05)
+    f = rng.uniform(300, 380)
+    n = rng.integers(1, 3)
+    return cat(*[cat(honk(f, 0.22), silence(0.07)) for _ in range(n)], honk(f * 1.12, 0.3))
+
+
+def g_bass_drop(rng):
+    d = 2.0
+    t = t_axis(d)
+    f = glide(rng.uniform(160, 220), 38, d, 0.6)
+    wob = 0.55 + 0.45 * np.sin(2 * np.pi * np.linspace(2, 6, t.size) * t)
+    x = np.tanh(osc(f, d, "saw") * 2.5) * wob
+    return lowpass(x, 300 + 900 * wob) * env(t.size, 0.01, 0.1, 0.9, 0.3)
+
+
+def g_camera(rng):
+    def clk(fc):
+        return highpass(osc(0, 0.015, "noise", rng), fc) * decay(int(SR * 0.015), 0.003)
+    return cat(clk(2000), silence(rng.uniform(0.04, 0.07)), clk(1200) * 0.8,
+               lowpass(osc(0, 0.06, "noise", rng), 1500) * decay(int(SR * 0.06), 0.015) * 0.4)
+
+
+def g_sword(rng):
+    d = 1.2
+    n = int(SR * d)
+    t = t_axis(d)
+    scrape = highpass(osc(0, 0.35, "noise", rng), glide(1500, 5000, 0.35)) * env(int(SR * 0.35), 0.05, 0.1, 0.8, 0.05)
+    base = rng.uniform(1800, 2400)
+    ring = sum(osc(base * r, d, "sine") * decay(n, 0.6 / (1 + i)) / (1 + i) for i, r in enumerate([1, 1.51, 2.27, 3.1]))
+    ring *= 1 + 0.1 * np.sin(2 * np.pi * 7 * t)
+    return cat(scrape * 0.7, ring * 0.6)
+
+
 @dataclass
 class Spec:
     key: str
@@ -407,6 +585,21 @@ SPECS: list[Spec] = [
     Spec("magic", g_magic, 2, "Scintillement magique", "Magic sparkle", "Pluie de petites notes aiguës cristallines, magie.", ["magic", "magie", "sparkle", "fee"]),
     Spec("bubble", g_bubble, 2, "Bulles", "Bubbles", "Petites bulles qui éclatent l'une après l'autre.", ["bubble", "bulles", "eau", "cartoon"]),
     Spec("knock", g_door_knock, 2, "Toc toc toc", "Door knock", "Trois coups secs à une porte en bois.", ["knock", "toc toc", "porte", "door"]),
+    Spec("bass-boom", g_bass_boom, 3, "Boom grave (effet meme)", "Bass boom (meme hit)", "Gros boum grave et rond qui résonne, pour souligner une réplique ou un regard caméra. Recréation générique, aucun échantillon repris.", ["boom", "vine boom", "bass boom", "meme", "impact", "grave"]),
+    Spec("record-scratch", g_record_scratch, 3, "Disque rayé", "Record scratch", "Le disque qui crisse et s'arrête net : « attendez, rembobinons ».", ["record scratch", "disque raye", "scratch", "vinyle", "stop", "meme"]),
+    Spec("metal-clang", g_metal_clang, 3, "Barre de métal qui tombe", "Falling metal pipe", "Une barre de métal qui tombe au sol et rebondit en résonnant. Recréation synthétique générique.", ["metal pipe", "metal", "clang", "barre", "chute", "meme"]),
+    Spec("punch", g_punch, 3, "Coup de poing", "Punch", "Impact sourd et claquant d'un coup de poing de film.", ["punch", "coup de poing", "hit", "impact", "baston"]),
+    Spec("bone-crack", g_bone_crack, 3, "Craquement d'os", "Bone crack", "Série de petits craquements secs suivis d'un claquement : os ou articulation qui craque.", ["bone crack", "craquement", "os", "crack", "aie"]),
+    Spec("fart", g_fart, 4, "Pet (cartoon)", "Fart (cartoon)", "Pet de dessin animé, vibrant et ridicule. Entièrement synthétique.", ["fart", "pet", "prout", "cartoon", "blague", "drole"]),
+    Spec("slap", g_slap, 3, "Gifle", "Slap", "Claque sèche et nette.", ["slap", "gifle", "claque", "impact"]),
+    Spec("bonk", g_bonk, 3, "Bonk", "Bonk", "Coup creux sur la tête, façon dessin animé.", ["bonk", "coup", "tete", "cartoon", "boink"]),
+    Spec("cash-register", g_cash_register, 2, "Caisse enregistreuse (ka-ching)", "Cash register (ka-ching)", "Cliquetis mécaniques puis tintement de caisse : argent gagné.", ["ka-ching", "cash", "caisse", "argent", "money", "vente"]),
+    Spec("whip", g_whip, 3, "Coup de fouet", "Whip crack", "Le fouet siffle puis claque.", ["whip", "fouet", "crack", "claquement"]),
+    Spec("splat", g_splat, 3, "Splat", "Splat", "Écrasement mouillé : tarte à la crème ou chute dans la boue.", ["splat", "ecrase", "tarte", "cartoon", "gluant"]),
+    Spec("clown-horn", g_clown_horn, 3, "Klaxon de clown (pouet pouet)", "Clown horn (honk honk)", "Petite trompe à poire qui fait pouet, pour une blague.", ["clown horn", "pouet", "honk", "klaxon", "clown", "blague"]),
+    Spec("bass-drop", g_bass_drop, 2, "Drop de basse", "Bass drop", "Basse saturée qui plonge en ondulant, façon drop électro.", ["bass drop", "drop", "basse", "wub", "dubstep", "electro"]),
+    Spec("camera", g_camera, 2, "Déclencheur d'appareil photo", "Camera shutter", "Double clic mécanique d'un obturateur.", ["camera", "photo", "shutter", "declencheur", "clic"]),
+    Spec("sword", g_sword, 2, "Épée dégainée", "Sword unsheathe", "Lame qui frotte puis résonne en sortant du fourreau.", ["sword", "epee", "degainer", "lame", "metal"]),
 ]
 
 GENERATOR_VERSION = "synth-1"

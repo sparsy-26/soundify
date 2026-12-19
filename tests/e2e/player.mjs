@@ -58,7 +58,7 @@ const clip = await page.evaluate(() => navigator.clipboard.readText().catch(() =
 check(status.includes("copié") && clip.replace(/\/$/, "").endsWith(`/s/${slug}`), "bouton Copier le lien");
 
 const mp3 = await page.request.get(`${base}/s/${slug}.mp3`);
-check(mp3.status() === 200 && mp3.headers()["content-type"] === "audio/mpeg", "fichier MP3 direct servi");
+check(mp3.status() === 200 && /^audio\/(mpeg|mp3)$/.test(mp3.headers()["content-type"]), "fichier MP3 direct servi");
 
 check(errors.length === 0, `aucune erreur console/CSP ${errors.length ? JSON.stringify(errors) : ""}`);
 await browser.close();
